@@ -20,7 +20,11 @@ func NewBTreeWrapper(config *externalconfiguration.MemtableConfig) (*BTreeWrappe
 }
 
 func (b *BTreeWrapper) Get(key string) IMemtableItem {
-	return b.btree.Get(key)
+	// Return an untyped nil: a nil *Element stored in the interface would not compare equal to nil.
+	if el := b.btree.Get(key); el != nil {
+		return el
+	}
+	return nil
 }
 func (b *BTreeWrapper) Set(key string, value []byte, timestamp uint64) {
 	b.btree.Set(key, value, timestamp)

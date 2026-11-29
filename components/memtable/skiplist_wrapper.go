@@ -13,7 +13,11 @@ func NewSkipListMemtableAdapter() *SkipListMemtableAdapter {
 }
 
 func (s *SkipListMemtableAdapter) Get(key string) IMemtableItem {
-	return s.skiplist.Get(key)
+	// Return an untyped nil: a nil *SkipListNode stored in the interface would not compare equal to nil.
+	if node := s.skiplist.Get(key); node != nil {
+		return node
+	}
+	return nil
 }
 func (s *SkipListMemtableAdapter) Set(key string, value []byte, timestamp uint64) {
 
