@@ -73,10 +73,8 @@ func newSSTableReader(
 
 func (s *SSTableReader) Get(key string) (*SSItem, error) {
 
-	defer func(ss *SSTableReader) {
-		ss.filter = nil  // Reset the filter to avoid unnecessary reads
-		ss.summary = nil // Reset the summary to avoid unnecessary reads
-	}(s)
+	// SSTables are immutable, so the Bloom filter and summary stay cached on the reader
+	// instead of being re-read from disk on every lookup.
 
 	filter, err := s.getBloomFilter()
 	if err != nil {

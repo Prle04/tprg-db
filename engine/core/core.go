@@ -312,7 +312,9 @@ func (c *Core) updateCache(key string, value []byte, timestamp uint64, tombstone
 }
 
 func (c *Core) flush(compressedKey uint64) error {
+	flushed := false
 	for items, lastSegment := c.memtable.Flush(); items != nil; items, lastSegment = c.memtable.Flush() {
+		flushed = true
 		data := make([]sstable.ISSTableItem, len(items))
 		for i, item := range items {
 			data[i] = &sstable.SSItem{
@@ -330,7 +332,12 @@ func (c *Core) flush(compressedKey uint64) error {
 		}
 		c.wal.DeleteUntil(lastSegment)
 	}
-	c.saveCompression()
+	// Persist the key-compression dictionary only when SSTables were written.
+	// Saving it on every write re-serialized the whole dictionary each time (O(n) per write).
+	// It is also saved on Shutdown.
+	if flushed {
+		return c.saveCompression()
+	}
 	return nil
 }
 
