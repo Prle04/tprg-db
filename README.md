@@ -35,9 +35,8 @@ go run .
 Type `help` in the CLI to see the available commands.
 
 ## Team
-
+- Luka Prlinčević
+- Marko Milutin
 - Mihajlo Milojević
 - Anđela Bulatović
-- Marko Milutin
-- Luka Prlinčević
 - Dejan Ostojić
